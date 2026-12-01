@@ -1,5 +1,6 @@
 import React, { useState } from 'react'
 import { useNavigate } from 'react-router-dom';
+import { API_URL } from '../config';
 
 function Signin() {
   const navigate = useNavigate()
@@ -10,7 +11,7 @@ function Signin() {
     const formdata = new FormData(e.target);
     const payload = Object.fromEntries(formdata)
     try{
-      const response = await fetch('http://localhost:3000/api/login',{
+      const response = await fetch(`${API_URL}/api/login`,{
         method:"POST",
         headers:{
           'Content-Type':'application/json'

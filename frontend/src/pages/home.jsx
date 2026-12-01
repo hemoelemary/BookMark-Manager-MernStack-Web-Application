@@ -1,6 +1,7 @@
 import React from 'react'
 import { useState,useEffect } from 'react';
 import {Link} from 'react-router-dom';
+import { API_URL } from '../config';
 function Home() {
   const [m,setM]= useState({name:'',email:''});
   const [log,isLoggedIn]=useState(false);
@@ -9,7 +10,7 @@ function Home() {
   const [bookmarks,setMarks]=useState([])
   const [message,Setmessage]=useState('')
   useEffect(()=>{
-    fetch('http://localhost:3000/api/me',{credentials:'include'})
+    fetch(`${API_URL}/api/me`,{credentials:'include'})
     .then(async (response)=>{
       
       const data= await response.json()
@@ -25,7 +26,7 @@ function Home() {
     })
   },[]);
   useEffect(()=>{
-    fetch('http://localhost:3000/api/bookmark/get',{credentials:'include'})
+    fetch(`${API_URL}/api/bookmark/get`,{credentials:'include'})
     .then(async(response)=>{
       if(response.ok){
         const data = await response.json();
@@ -43,7 +44,7 @@ function Home() {
     Setmessage('')
     const formdata = new FormData(e.target);
     const entries = Object.fromEntries(formdata);
-    fetch('http://localhost:3000/api/bookmark/add',{
+    fetch(`${API_URL}/api/bookmark/add`,{
       headers:{
         'Content-Type':'application/json'
       },

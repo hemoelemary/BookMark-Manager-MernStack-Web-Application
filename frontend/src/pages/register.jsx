@@ -1,5 +1,6 @@
 import React from 'react'
 import { useNavigate } from 'react-router-dom'
+import { API_URL } from '../config';
 function Register() {
   const navigate = useNavigate('/login');
   const submitHandler = async (e)=>{
@@ -8,7 +9,7 @@ function Register() {
     const payload = Object.fromEntries(formData.entries());
 
     try{
-      const response = await fetch('http://localhost:3000/api/register',{
+      const response = await fetch(`${API_URL}/api/register`,{
         method:"POST",
         headers:{
           'Content-Type':'application/json'

@@ -6,13 +6,25 @@ const jwt = require('jsonwebtoken');
 const cookieParser = require('cookie-parser');
 const cors = require('cors')
 
+const isProduction = process.env.VERCEL === '1' || process.env.NODE_ENV === 'production';
+const jwtSecret = process.env.JWT_SECRET || 'SECRET';
+const cookieOptions = {
+    httpOnly: true,
+    secure: isProduction,
+    sameSite: isProduction ? 'none' : 'lax',
+};
+
 app.use(express.json())
 app.use(cookieParser())
-app.use(express.urlencoded())
+app.use(express.urlencoded({ extended: true }))
 app.use(cors({
-    origin:'http://localhost:5173',
-    credentials:true
+    origin: (process.env.FRONTEND_URL || 'http://localhost:5173').replace(/\/$/, ''),
+    credentials: true
 }))
+app.use(async (req, res, next) => {
+    await connection();
+    next();
+})
 
 app.post('/api/register',async(req,res)=>{
     
@@ -45,8 +57,8 @@ app.post('/api/login',async(req,res)=>{
         if(user){
             const isMatch= await bcrypt.compare(password,user.password);
             if(isMatch){
-                const token = jwt.sign({id:user._id},'SECRET',{expiresIn:'1d'});
-                res.cookie('token',token,{httpOnly: true,secure: false, sameSite: 'lax',maxAge: 24 * 60 * 60 * 1000})
+                const token = jwt.sign({id:user._id}, jwtSecret, {expiresIn:'1d'});
+                res.cookie('token', token, { ...cookieOptions, maxAge: 24 * 60 * 60 * 1000 })
                 return res.status(200).json({
                     message:'login successful'
                 })
@@ -78,7 +90,7 @@ const authmiddleware =  (req,res,next)=>{
                 message:'unautheticated'
             })
         }
-        const decode = jwt.verify(token,'SECRET');
+        const decode = jwt.verify(token, jwtSecret);
         req.user = decode
         next();
     }catch(err){
@@ -110,11 +122,7 @@ app.get('/api/me',authmiddleware,async(req,res)=>{
 })
 
 app.post('/api/logout',authmiddleware,(req,res)=>{
-    return res.status(200).clearCookie('token',{
-        httpOnly: true,
-        secure: false,
-        sameSite: 'lax'
-    }).json({
+    return res.status(200).clearCookie('token', cookieOptions).json({
         message:'log out successfully'
     });
 
@@ -207,4 +215,8 @@ const run = async()=>{
     })
 }
 
-run();
+if (!process.env.VERCEL) {
+    run();
+}
+
+module.exports = app;

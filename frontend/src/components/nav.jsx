@@ -1,12 +1,13 @@
 import React, { useEffect,useState } from 'react'
 import { Link,useLocation,useNavigate } from 'react-router-dom'
+import { API_URL } from '../config';
 
 function Nav() {
   const navigate = useNavigate();
   const path = useLocation();
   const [log,isLoggedIn]=useState(false);
   useEffect(()=>{
-    fetch('http://localhost:3000/api/me',{credentials:'include'}).then(response=>{
+    fetch(`${API_URL}/api/me`,{credentials:'include'}).then(response=>{
         if(response.ok){
             isLoggedIn(true);
         }else{
@@ -17,7 +18,7 @@ function Nav() {
   const LogOutHandler=async()=>{
     console.log('logging out')
     try{
-        const f = await fetch('http://localhost:3000/api/logout',{
+        const f = await fetch(`${API_URL}/api/logout`,{
             method:'POST'
             ,headers:{
                 'Content-Type':'application/json'

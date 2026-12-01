@@ -1,5 +1,6 @@
 import React, { useEffect,useState } from 'react'
 import { useParams } from 'react-router-dom'
+import { API_URL } from '../config';
 
 function Bookmarkuser() {
   const {id} = useParams();
@@ -7,7 +8,7 @@ function Bookmarkuser() {
   const [err,setError]=useState('')
   const[name,setName]=useState('');
   useEffect(()=>{
-    fetch(`http://localhost:3000/api/bookmark/user/${id}`).then(async(response)=>{
+    fetch(`${API_URL}/api/bookmark/user/${id}`).then(async(response)=>{
         if(response.ok){
             const data = await response.json();
             setBookMarks(data.all)
@@ -17,7 +18,7 @@ function Bookmarkuser() {
     })
   },[]);
   useEffect(()=>{
-    fetch(`http://localhost:3000/api/user/${id}`).then(
+    fetch(`${API_URL}/api/user/${id}`).then(
         async (response)=>{
             console.log(response)
             const data =  await response.json();

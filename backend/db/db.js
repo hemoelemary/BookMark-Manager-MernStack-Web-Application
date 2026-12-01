@@ -1,5 +1,8 @@
 const mongoose = require('mongoose');
-const connection = async()=>{ await mongoose.connect('mongodb+srv://darelemary_db_user:KbVcMltAGvkA1Fg5@cluster0.fykw37r.mongodb.net/');}
+const connection = async () => {
+    if (mongoose.connection.readyState >= 1) return;
+    await mongoose.connect(process.env.MONGO_URI || 'mongodb+srv://darelemary_db_user:KbVcMltAGvkA1Fg5@cluster0.fykw37r.mongodb.net/');
+};
 
 const userschema = new mongoose.Schema({
     name:{
